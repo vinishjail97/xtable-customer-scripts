@@ -1,0 +1,41 @@
+plugins {
+    id 'java'
+    id 'com.github.johnrengelman.shadow' version '8.1.1'
+}
+
+group = 'com.onehouse'
+version = '1.0.0'
+
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(8)
+    }
+}
+
+repositories {
+    mavenCentral()
+}
+
+dependencies {
+    compileOnly "org.apache.spark:spark-core_${scalaVersion}:${sparkVersion}"
+    compileOnly "org.apache.spark:spark-sql_${scalaVersion}:${sparkVersion}"
+    compileOnly "io.delta:delta-spark_${scalaVersion}:${deltaVersion}"
+    compileOnly "org.apache.hudi:hudi-spark3.5-bundle_${scalaVersion}:${hudiVersion}"
+    compileOnly "com.fasterxml.jackson.core:jackson-databind:${jacksonVersion}"
+    compileOnly "com.fasterxml.jackson.datatype:jackson-datatype-jsr310:${jacksonVersion}"
+
+    implementation 'com.beust:jcommander:1.82'
+}
+
+shadowJar {
+    archiveClassifier.set('all')
+    manifest {
+        attributes 'Main-Class': 'org.apache.xtable.sparkjobs.DeltaHudiCountValidatorJob'
+    }
+    // Exclude signatures that can cause issues in fat jars
+    exclude 'META-INF/*.SF'
+    exclude 'META-INF/*.DSA'
+    exclude 'META-INF/*.RSA'
+}
+
+assemble.dependsOn shadowJar
